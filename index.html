@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Local chat testing interface for the MedLabs Assistant">
+    <title>MedLabs Assistant | Chat test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="chat-panel" aria-label="MedLabs Assistant chat">
+            <header class="chat-header">
+                <div class="brand-mark" aria-hidden="true">+</div>
+                <div class="brand-copy">
+                    <p class="eyebrow">LOCAL TEST CONSOLE</p>
+                    <h1>MedLabs Assistant</h1>
+                    <p class="status"><span class="status-dot"></span> Backend connected when available</p>
+                </div>
+                <button class="icon-button" id="clear-history" type="button" title="Clear conversation history" aria-label="Clear conversation history">↺</button>
+            </header>
+
+            <div class="conversation-bar">
+                <span>Conversation</span>
+                <span id="session-label" class="session-label"></span>
+            </div>
+
+            <section id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation messages">
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">⌁</div>
+                    <h2>Start a safe test conversation</h2>
+                    <p>Ask about laboratory services, preparation, appointments, or request human assistance.</p>
+                    <div class="suggestions" aria-label="Suggested messages">
+                        <button type="button" data-message="What tests do you offer?">What tests do you offer?</button>
+                        <button type="button" data-message="What are the test preparation requirements?">Test preparation</button>
+                        <button type="button" data-message="I need a human agent">Talk to a human</button>
+                    </div>
+                </div>
+            </section>
+
+            <div id="escalation-notice" class="escalation-notice" role="status" hidden>
+                <span class="notice-icon" aria-hidden="true">!</span>
+                <span>This enquiry has been referred for human assistance.</span>
+            </div>
+
+            <form id="chat-form" class="composer">
+                <label class="sr-only" for="message-input">Message</label>
+                <textarea id="message-input" rows="1" maxlength="1000" placeholder="Type your enquiry..." required></textarea>
+                <button id="send-button" class="send-button" type="submit" aria-label="Send message">
+                    <span aria-hidden="true">↑</span>
+                </button>
+            </form>
+            <p class="disclaimer">Testing interface only. Do not enter patient results or sensitive medical information.</p>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

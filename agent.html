@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedLabs Assistant | Agent Dashboard</title>
+ 
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+            color: #172b4d;
+        }
+ 
+        .dashboard {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+ 
+        h1 {
+            margin-top: 0;
+        }
+ 
+        .status {
+            padding: 12px;
+            background: #e7f7ef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+ 
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            margin: 5px 5px 5px 0;
+        }
+ 
+        .enable {
+            background: #087f8c;
+            color: white;
+        }
+ 
+        .test {
+            background: #e8edf5;
+            color: #172b4d;
+        }
+ 
+        #notification {
+            padding: 15px;
+            background: #fff4d6;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+ 
+<body>
+    <main class="dashboard">
+        <h1>🔔 MedLabs Assistant Agent Dashboard</h1>
+ 
+        <div class="status" id="status">
+            Sound notifications are not enabled.
+        </div>
+ 
+        <button class="enable" id="enableSound">
+            Enable Sound Notifications
+        </button>
+ 
+        <button class="test" id="testSound">
+            Test Sound
+        </button>
+ 
+        <div id="notification">Loading pending enquiries...</div>
+        <p><strong>Prototype workflow:</strong> agents manually check the lab information system and record
+            the result as <em>pending</em>, <em>complete</em>, or <em>ready for collection</em>.
+            The bot never displays the result itself.</p>
+        <div id="enquiries"></div>
+    </main>
+ 
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8002";
+        let audioContext = null;
+        let soundEnabled = false;
+ 
+        async function playAlert() {
+            if (!soundEnabled || !audioContext) {
+                return;
+            }
+ 
+            if (audioContext.state === "suspended") {
+                await audioContext.resume();
+            }
+ 
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+ 
+            oscillator.type = "sine";
+            oscillator.frequency.value = 880;
+ 
+            gain.gain.setValueAtTime(
+                0.0001,
+                audioContext.currentTime
+            );
+ 
+            gain.gain.exponentialRampToValueAtTime(
+                0.2,
+                audioContext.currentTime + 0.03
+            );
+ 
+            gain.gain.exponentialRampToValueAtTime(
+                0.0001,
+                audioContext.currentTime + 0.35
+            );
+ 
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+ 
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.4);
+        }
+ 
+        document.getElementById("enableSound")
+            .addEventListener("click", async () => {
+                audioContext = new (
+                    window.AudioContext ||
+                    window.webkitAudioContext
+                )();
+ 
+                await audioContext.resume();
+                soundEnabled = true;
+ 
+                document.getElementById("status").textContent =
+                    "Sound notifications are enabled.";
+ 
+                await playAlert();
+            });
+ 
+        document.getElementById("testSound")
+            .addEventListener("click", async () => {
+                if (!soundEnabled) {
+                    document.getElementById("status").textContent =
+                        "Please enable sound notifications first.";
+                    return;
+                }
+ 
+                await playAlert();
+            });
+ 
+        let lastCount = 0;
+        async function loadEnquiries() {
+            const response = await fetch(`${API_BASE_URL}/agent-enquiries/pending`);
+            if (!response.ok) throw new Error("Unable to load enquiries");
+            const enquiries = await response.json();
+            if (enquiries.length > lastCount) await playAlert();
+            lastCount = enquiries.length;
+            document.getElementById("notification").textContent =
+                enquiries.length ? `${enquiries.length} pending enquiry/enquiries` : "No pending enquiries.";
+            const container = document.getElementById("enquiries");
+            container.replaceChildren(...enquiries.map((item) => {
+                const article = document.createElement("article");
+                article.style.cssText = "border:1px solid #dfe6ef;padding:14px;margin-top:12px;border-radius:8px";
+                const title = document.createElement("strong");
+                title.textContent = item.enquiry_type.replaceAll("_", " ");
+                const message = document.createElement("p");
+                message.textContent = item.message;
+                const button = document.createElement("button");
+                button.className = "test";
+                button.textContent = "Acknowledge";
+                button.addEventListener("click", () => acknowledge(item.id));
+                article.append(title, message, button);
+                return article;
+            }));
+        }
+        async function acknowledge(id) {
+            const response = await fetch(`${API_BASE_URL}/agent-enquiries/${id}/acknowledge`, { method: "POST" });
+            if (!response.ok) throw new Error("Unable to acknowledge enquiry");
+            loadEnquiries();
+        }
+        loadEnquiries().catch(() => {
+            document.getElementById("notification").textContent = "Unable to connect to the chatbot server.";
+        });
+        setInterval(() => loadEnquiries().catch(() => {
+            document.getElementById("notification").textContent = "Unable to refresh enquiries.";
+        }), 5000);
+    </script>
+</body>
+</html>
+ 

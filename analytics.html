@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedLabs Assistant | Analytics</title>
+    <link rel="stylesheet" href="analytics.css">
+</head>
+<body>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">LOCAL MANAGEMENT CONSOLE</p>
+                <h1>Laboratory chatbot analytics</h1>
+                <p class="muted">PostgreSQL-backed reporting for the selected period.</p>
+            </div>
+            <a href="index.html">Open chat tester</a>
+        </header>
+
+        <section class="filters" aria-label="Analytics filters">
+            <label>Admin user ID <input id="admin-id" type="text" placeholder="X-Admin-User-Id"></label>
+            <label>Start date <input id="start-date" type="date"></label>
+            <label>End date <input id="end-date" type="date"></label>
+            <label>Operating cost <input id="operating-cost" type="number" min="0" step="0.01" placeholder="Optional"></label>
+            <label>Currency <input id="currency" maxlength="3" placeholder="USD"></label>
+            <button id="refresh" type="button">Refresh dashboard</button>
+        </section>
+
+        <p id="dashboard-status" class="status" role="status"></p>
+        <section id="kpis" class="kpis" aria-label="Key performance indicators"></section>
+
+        <section class="grid">
+            <article class="card"><h2>Enquiries by category</h2><div id="categories" class="bars"></div></article>
+            <article class="card"><h2>Enquiry volume</h2><div id="trends" class="bars"></div></article>
+            <article class="card"><h2>Frequently unanswered categories</h2><div id="unanswered" class="bars"></div></article>
+            <article class="card"><h2>FAQ usage</h2><div id="faq-usage" class="table-wrap"></div></article>
+        </section>
+    </main>
+    <script src="analytics.js"></script>
+</body>
+</html>
